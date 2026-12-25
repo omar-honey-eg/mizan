@@ -1671,18 +1671,29 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 
   App.exportBackup = async function () {
     App.toast("بجهز النسخة...");
-    var docs = [];
+    var docs = [], failed = 0;
     for (var i = 0; i < App.db.docs.length; i++) {
       var d = App.db.docs[i];
       try {
         var blob = await App.getBlob(d.id);
-        if (blob) docs.push({ id: d.id, data: await b64(blob) });
-      } catch (e) { }
+        if (!blob) { failed++; continue; }
+        docs.push({ id: d.id, data: await b64(blob) });
+      } catch (e) {
+        failed++;
+      }
     }
     var payload = { app: "mizan", v: 1, exportedAt: new Date().toISOString(), db: App.db, docs: docs };
     var name = "mizan-backup-" + App.today() + ".json";
-    App.download(name, JSON.stringify(payload), "application/json");
-    App.toast("اتصدرت: " + name);
+    var json = JSON.stringify(payload);
+    var bytes = new Blob([json]).size;
+    App.download(name, json, "application/json");
+    if (failed > 0) {
+      App.toast("اتصدرت بس " + failed + " مستند مش اتحفظ — جرّب تاني");
+    } else if (bytes > 50 * 1024 * 1024) {
+      App.toast("اتصدرت: " + name + " — الملف كبير (" + Math.round(bytes / 1048576) + " ميجا)");
+    } else {
+      App.toast("اتصدرت: " + name);
+    }
   };
 
   App.importBackup = function () {
