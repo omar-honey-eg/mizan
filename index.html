@@ -1412,6 +1412,17 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
     }
 
+    if (!res && !rule.days) {
+      h += '<div class="review-box"><b>راجع مع محامي.</b> ' + App.esc(rule.notes[1] || rule.notes[0]) + '</div>';
+      h += '<div class="source-box">' +
+        '<div class="law">' + App.esc(rule.law) + '</div>' +
+        '<div>' + App.esc(rule.article) + ' — ' + App.esc(rule.amended) + '</div>' +
+        '<ul>' + rule.notes.map(function (n) { return '<li>' + App.esc(n) + '</li>'; }).join('') + '</ul>' +
+        '<div class="pill-list" style="margin-top:8px">' +
+        '<a class="badge info" href="' + App.esc(rule.source) + '" target="_blank" rel="noopener">نص القانون</a>' +
+        '<span class="badge">آخر مراجعة: ' + App.esc(App.fmt(R.verifiedAt)) + '</span></div></div>';
+    }
+
     h += '<div class="section-title"><span>المواعيد المسجلة (' + tracked.length + ')</span></div>';
     if (!tracked.length) h += '<div class="card"><div class="note">مفيش مواعيد مسجلة. احسب ميعاد فوق وأضفه، وهيظهر هنا وفي الرئيسية بتحذير قبل الميعاد.</div></div>';
     else h += tracked.map(App.deadlineRow).join("");
